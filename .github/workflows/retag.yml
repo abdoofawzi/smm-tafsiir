@@ -1,0 +1,16 @@
+name: Move APK release to latest commit
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  retag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Re-create the release on main with the same APK file
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: |
+          gh release download latest-apk -p SMM-Tafsiir.apk
+          ls -la SMM-Tafsiir.apk
+          gh release delete latest-apk --yes --cleanup-tag
+          gh release create latest-apk SMM-Tafsiir.apk --target main --title "SMM Tafsiir APK" --notes "Download SMM-Tafsiir.apk on your Android phone and install it." --latest
